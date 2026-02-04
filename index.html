@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>College Assistant Chatbot</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #e6f2ff;
+    margin: 0;
+    height: 100vh;
+  }
+
+  .chat-container {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    width: 360px;
+    height: 520px;
+    background: #cce6ff;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  .chat-header {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    background: #ffffff;
+    border-radius: 18px 18px 0 0;
+    font-weight: bold;
+    font-size: 14px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  }
+
+  .chat-window {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    background-color: #b3d9ff;
+  }
+
+  .message {
+    max-width: 75%;
+    padding: 8px 12px;
+    margin: 6px 0;
+    border-radius: 12px;
+    font-size: 14px;
+    word-wrap: break-word;
+    white-space: pre-line;
+  }
+
+  .user {
+    background: #3399ff;
+    color: white;
+    margin-left: auto;
+    border-bottom-right-radius: 2px;
+  }
+
+  .bot {
+    background: #e5f2ff;
+    color: #000;
+    margin-right: auto;
+    border-bottom-left-radius: 2px;
+  }
+
+  .quick-buttons {
+    display: flex;
+    justify-content: space-around;
+    padding: 6px 0;
+    background-color: #e5f2ff;
+    gap: 4px;
+  }
+
+  .input-area {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #ddd;
+    gap: 6px;
+    background-color: #b3d9ff;
+    border-radius: 0 0 18px 18px;
+  }
+
+  input {
+    flex: 1;
+    padding: 8px;
+    font-size: 14px;
+    border-radius: 5px;
+    border: none;
+    box-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+  }
+
+  button {
+    padding: 6px 12px;
+    cursor: pointer;
+    border-radius: 5px;
+    border: none;
+    font-size: 13px;
+    background-color: #fff;
+    box-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+  }
+
+  button:hover {
+    background-color: #3399ff;
+    color: white;
+  }
+
+  /* EVENT IMAGES */
+  .event-img {
+    width: 100%;
+    border-radius: 10px;
+    margin-top: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  /* TYPING INDICATOR */
+  .typing {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .typing span {
+    width: 6px;
+    height: 6px;
+    background: #555;
+    border-radius: 50%;
+    animation: blink 1.4s infinite both;
+  }
+
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes blink {
+    0% { opacity: 0.2; }
+    20% { opacity: 1; }
+    100% { opacity: 0.2; }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+  <div class="chat-header">
+    🎓 AWH Engineering College Assistant
+  </div>
+
+  <div class="chat-window" id="chat"></div>
+
+  <div class="quick-buttons">
+    <button onclick="quickReply('departments')">Departments</button>
+    <button onclick="quickReply('courses')">Courses</button>
+    <button onclick="quickReply('events')">Events</button>
+    <button onclick="quickReply('location')">Location</button>
+  </div>
+
+  <div class="input-area">
+    <input id="input" type="text" placeholder="Ask me about the college..." />
+    <button onclick="send()">Send</button>
+    <button onclick="clearChat()">Clear</button>
+  </div>
+</div>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+
+function addMessage(text, sender) {
+  const msg = document.createElement("div");
+  msg.className = "message " + sender;
+  msg.innerHTML = text;
+  chat.appendChild(msg);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+const botRules = [
+  {
+    keywords: ["about","college"],
+    reply: "AWH Engineering College is affiliated to KTU and approved by AICTE."
+  },
+  {
+    keywords: ["departments"],
+    reply:
+`📘 Departments:<br>
+• CSE<br>
+• AI & DS<br>
+• ECE<br>
+• Civil<br>
+• Mechanical<br>
+• EEE<br>
+• MCA`
+  },
+  {
+    keywords: ["courses","btech"],
+    reply: "We offer B.Tech programs and MCA across multiple engineering disciplines."
+  },
+  {
+    keywords: ["events"],
+    reply:
+`🎉 <b>Upcoming Events</b><br><br>
+
+🎭 <b>Saaya Cultural Fest</b><br>
+📅 Feb 5 & 6
+<img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=600&q=80" class="event-img"><br><br>
+
+💻 <b>Athma Technical Fest</b><br>
+📅 Feb 7
+<img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=600&q=80" class="event-img">
+
+`
+  },
+  {
+    keywords: ["location","address"],
+    reply: "📍 Kuttikkattoor, Kozhikode, Kerala, India."
+  },
+  {
+    keywords: ["contact"],
+    reply: "📧 info@awhengg.org<br>📞 +91 94950 60633"
+  }
+];
+
+function botReply(userText) {
+  const text = userText.toLowerCase();
+
+  if (["hi","hello","hey"].some(g => text.includes(g)))
+    return "Hello! 👋 How can I help you today?";
+
+  for (let rule of botRules) {
+    if (rule.keywords.some(k => text.includes(k)))
+      return rule.reply;
+  }
+
+  return "I can help you with departments, courses, events, location, and contact details.";
+}
+
+function send() {
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMessage(text, "user");
+  input.value = "";
+
+  // Typing indicator
+  const typingMsg = document.createElement("div");
+  typingMsg.className = "message bot";
+  typingMsg.innerHTML = `
+    <div class="typing">
+      <span></span><span></span><span></span>
+    </div>
+  `;
+  chat.appendChild(typingMsg);
+  chat.scrollTop = chat.scrollHeight;
+
+  setTimeout(() => {
+    typingMsg.remove();
+    addMessage(botReply(text), "bot");
+  }, 1200);
+}
+
+function quickReply(text) {
+  input.value = text;
+  send();
+}
+
+function clearChat() {
+  chat.innerHTML = "";
+  addMessage("Welcome to AWH Engineering College Assistant! 👨‍🎓 Ask me anything.", "bot");
+}
+
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") send();
+});
+
+addMessage("Welcome to AWH Engineering College Assistant! 👨‍🎓 Ask me anything.", "bot");
+</script>
+
+</body>
+</html>
